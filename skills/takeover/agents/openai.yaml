@@ -1,0 +1,4 @@
+interface:
+  display_name: "Takeover"
+  short_description: "Finish handoffs and verify contributor PRs and linked issues"
+  default_prompt: "Use $takeover to finish the handoff and preserve contributor credit."

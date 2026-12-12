@@ -1,66 +1,82 @@
 ---
 name: council
-description: Trigger this if the user says 'council'.
+description: Use when the user requests a council. Have independent personas tackle the same request from different perspectives, then compare their evidence and disagreements.
 ---
 
 # Council
 
-Before an audit, address outstanding PR comments, fix known issues, and run
-relevant checks. Give council the updated implementation; do not defer known
-fixes until reviews return. If the user wants to discard the implementation
-and explore new ideas, skip fixes to code being replaced.
+## Establish the request and audience
 
-Bring in three delegates to help with the user's request, usually for review
-or feedback. Use one strong model from each of three different providers, at
-high reasoning effort. If the user's instructions name council members, use
-those. Otherwise pick the latest flagship model from each provider, for
-example Claude Opus, GPT Sol, and Gemini Pro.
+Give every member the same goal, constraints, and relevant evidence. Keep
+the user's decision separate from any proposed solution. For an audit, address
+known issues and outstanding feedback within scope and run covering checks
+before handing off the implementation. Skip fixes to work the user plans to
+discard. Route any GitHub comments through `leaving-pr-comments`.
 
-In T3 Code, use `orchestrator_capabilities` to resolve the models, then
-`delegate_task` to start one delegate per model in parallel. Elsewhere, use
-the harness's subagent tools. If you cannot reach three providers, or a named
-member is unavailable, report it instead of substituting.
+For repository work, first identify who uses the project and who the change
+affects. Check the README, examples, quickstart, public APIs, issue reports
+and contribution docs as relevant. Distinguish end users, integrators and
+operators when their needs differ. State the evidence for the audience and
+label assumptions. If uncertain, give members plausible alternatives to test.
+Include the audience and the user's actual workflow in every member's brief,
+even when the user chose the entire roster.
 
-Give each delegate the request and relevant context. For review or feedback,
-keep their work read-only. Collect their responses and summarize the useful
-findings, disagreements, and recommended next steps.
+## Choose the members
 
-Do not wait idle. When a result arrives, check its findings against the code
-at once and decide what to fix while the other delegates run. Do not edit
-files while a delegate still reviews the same checkout. If the user's
-instructions mark a delegate as non-blocking, do not wait for it; treat a
-late result as feedback and do not record its score.
+Use personas with different responsibilities, incentives and failure modes.
+Choose by perspective, independent of model, provider or harness.
 
-For a code review, ask each delegate for a score out of 10.
-Tell code-review delegates not to deduct points for missing permanent tests on
-narrow fixes, UI polish, or exotic edges when the author provides verification
-proof, and to flag low-value or redundant new tests in the diff.
-Count each full review pass as one round.
-A fresh review after fixes starts a new round.
+- Default to 3 to 6 members. Honor an explicit count even outside that range.
+- Keep every named member. If the user says "only", "exactly", "no others",
+  "consisting solely of" or equivalent, use precisely that roster, even if it
+  has fewer than three or more than six members. An explicit count already
+  filled by named members also leaves no room for additions.
+- Otherwise treat named members as the starting roster. Fill to the requested
+  count or at least three by default. Add others within the limit only when
+  they bring a missing perspective. Keep all named members if more than six
+  are explicitly listed. Ask about genuinely conflicting instructions.
+- Give each member a distinct question and a trade-off to investigate.
+  Prefer roles grounded in the audience. For example, a CLI change might need
+  a first-time user following the quickstart, an operator protecting unattended
+  jobs, and a maintainer assessing long-term compatibility. Check whether two
+  roles would make the same assumptions. Change the brief or replace a
+  discretionary role if so. Include a credible case against the leading idea.
 
-If the work ends in a pull request, put the results in the PR description.
-Put this section before the model and harness line at the end:
+## Work independently
 
-```markdown
-## Council review
+Use a separate delegate per persona with a fresh context when available.
+Use native subagents or T3's `delegate_task`. Give each the original request,
+the audience evidence, its role and a shared snapshot of the work. Ask each to
+perform the task from that perspective, cite evidence, describe a cost to the
+audience, and identify what would change its conclusion. Withhold other
+members' answers and your preferred outcome until independent answers arrive.
+Keep reviews read-only. If slots are limited, run independent batches without
+shrinking the roster. If delegation is unavailable, disclose the limitation
+and clearly label separate simulated passes. Never claim independent agents ran.
 
-Rounds: 2
+For code review, request a score out of 10 with reasons. Flag redundant tests.
+When the author supplies verification, avoid deductions for missing permanent
+tests on narrow fixes, minor UI polish or exotic edge cases. Verify findings
+as they arrive. Leave files unchanged while anyone reviews the same checkout.
+If the user marks a member non-blocking, proceed without waiting and treat a
+late response as feedback without recording a score.
 
-| Delegate | Round 1 | Round 2 |
-| --- | --- | --- |
-| Claude Opus | 7/10 | 9/10 |
-| GPT Sol | 8/10 | 10/10 |
-| Gemini Pro | 7/10 | 9/10 |
-```
+## Compare and report
 
-If a delegate gives no score, write `no score`. Do not invent one.
-If the PR is open, edit the description. Do not post a comment for this.
-If there is no PR, put the same results in the final reply only.
+Compare the independent results before sharing them. Test the strongest
+objection against the evidence and invite a challenge to a shared assumption
+when everyone agrees for the same reason. Preserve credible dissent, explain
+which audience bears each cost, and recommend a course of action. A vote or
+average score alone cannot settle a factual dispute.
 
-If you agree with their recommendations, make the changes and request a fresh
-review after. Continue this process until all delegates are satisfied with the
-outcome.
+For authorized implementation work, fix confirmed in-scope problems and have
+the council reassess the changes. Count each full pass as one round. Finish
+when substantive concerns are resolved. If disagreement persists without new
+evidence, report the trade-off for the user to decide. Avoid scope growth,
+extra tests and new helpers solely to satisfy optional nits or raise scores.
 
-Do not let repeated reviews result in scope creep. It is your job to fight to
-keep scope limited. Never add tests or extract helpers solely to satisfy
-optional nits or chase a higher score once real bugs are fixed.
+For code reviews, report rounds and a table with one row per persona and one
+column per round. Write `no score` for a missing score. Never invent one.
+When authorized to update a PR, put the results under `## Council review` in
+its description before the model and harness credit. Do not post a separate
+comment. Otherwise put the results in the final reply.

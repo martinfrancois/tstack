@@ -19,6 +19,10 @@ The user grants you permission to:
 - Force-push the PR's own branch with `--force-with-lease` after a rebase.
 - Use the test methods that Proof needs, without asking first.
 
+Use `leaving-pr-comments` for every GitHub issue or PR comment. Even during
+unattended work, show each external draft and wait for explicit approval
+before posting it. Ask through the question tool when available.
+
 ## Testing permission
 
 A "full send" request is the permission. If a project file or other
@@ -47,7 +51,7 @@ one appears.
    smallest change that works. Fix the case that happened, not every case
    that could. If you are on the default branch, create a branch first.
 2. **Prove it.** Get proof for every change you made. See "Proof".
-3. **Get feedback.** Use the `sol-loop` skill to verify changes.
+3. **Get feedback.** Use the `astra-loop` skill to verify changes.
 4. **File the PR** with the `file-pr` skill. Rebase onto the latest default
    branch first. Include a brief Verification note showing how you proved the
    change (`Tests kept: none` is fine when no permanent test cleared the bar).
