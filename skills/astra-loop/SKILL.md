@@ -1,125 +1,122 @@
 ---
 name: astra-loop
-description: Use when the user says "astra loop".
+description: Run a bounded code review and fix loop with GPT-6.3 Astra when the user asks for "astra loop" or "astra-loop" on a PR or local change.
 ---
 
-# astra-loop
+# Astra loop
 
-This is a workflow for making your code changes more correct before (or
-sometimes after) filing a pull request. tl;dr - use OpenAI's GPT-6.3 Astra to review
-your code in a loop.
+Use one GPT-6.3 Astra reviewer. Verify each finding yourself and keep fixes small.
+The reviewer reads code and reports findings. It never edits, posts, pushes, or delegates.
 
-Make the most minimal possible changes to appease the Astra reviewers. Be careful
-of scope creep and don't be scared to push back.
+## Set the scope
 
-## Budget
+Run `git status --short`. Keep unrelated work intact. Restrict the review to the
+changed paths when they separate cleanly. Ask if you cannot isolate the change.
 
-- Default: 3 rounds total. Round 1 is full. Later rounds check only
-  changed code and open findings.
-- Extend to 5 only for security, permissions, auth, data loss, or
-  state/concurrency, while a blocker or should stays open with evidence. Or when
-  the user asks.
-- Stop early if a round returns only nits. Declined nits, comment/doc/format-only
-  fixes, and deleting or trimming low-value tests need no new round.
-- One reviewer only. Astra must not start subagents or reviewers.
-- Keep a ledger: id, severity, outcome, usage if returned. Never guess it.
+Fetch the base with `git fetch origin` when available.
 
-## 1. Scope
+- For a PR, run `gh pr view <n> --json baseRefName,headRefName,headRefOid`.
+  Switch branches only in a clean checkout. Verify HEAD matches the PR head
+  or is ahead only by this change. Use `git merge-base HEAD origin/<baseRefName>`.
+- For local work, use the merge base with the remote default branch. Without a
+  remote, use the base the user names or HEAD for uncommitted changes alone.
 
-Run `git status --short`. Do not stash, discard, or include unrelated
-changes. Limit review to the change paths if they separate cleanly.
-Otherwise stop and ask.
+Use the same `git diff <base> -- <paths>` throughout. Include relevant untracked
+files separately. Record the initial shortstat. State intent and exclusions in
+one or two sentences. Run covering checks. Fix new failures before review and
+disclose pre-existing failures or unavailable checks.
 
-Find the base after `git fetch origin`:
+## Start one reviewer
 
-- PR: `gh pr view <n> --json baseRefName,headRefOid`. Check out the branch
-  only if clean. Confirm `HEAD` is the PR head, or ahead only by this
-  change. Base: `git merge-base HEAD origin/<baseRefName>`.
-- Local: `git merge-base HEAD origin/<default-branch>`. No remote: a base
-  the user names, or `HEAD` for uncommitted changes only.
+Use GPT-6.3 Astra unless the user explicitly requests another version.
+Verify availability and select the exact model. If unavailable, report the
+blocker without substituting another model.
 
-The change is base to working tree in those paths, with untracked files.
-Use one diff command all rounds. State intent and out-of-scope in 1-2
-sentences. Run covering checks. Do not send code this change breaks. Note
-missing or pre-failing checks in the brief.
+- In Codex, check `list_agent_models`. Use `spawn_agent` with `fork_turns="none"`
+  and `model="gpt-6.3-astra"` for the default version. Keep its ID and use
+  `followup_task` for later rounds. Honor the user's effort setting if specified.
+- In T3, call `orchestrator_capabilities` directly if necessary. Use the
+  advertised matching model with `delegate_task`, role `review`, mode `async`.
+  Save each task ID and use a fresh client request ID each round. Keep the
+  child thread ID for storage only. Avoid direct thread creation or messages.
+- In Claude Code, Gemini or Antigravity, use a native reviewer only if it
+  runs the requested model. Otherwise use the local Codex CLI from the
+  repository. Send the brief on stdin and read the returned thread ID from
+  the JSON events. Keep it private. Use the same thread on later rounds.
 
-## 2. Start Astra
-
-In T3, call `orchestrator_capabilities`. Pick the latest Astra unless the user
-named a version. Do not hardcode an ID. Record provider, model, and effort
-only if exposed. Use `delegate_task` every round (`role: "review"`,
-`mode: "async"`). Save `taskId`. New `clientRequestId` per round.
-`childThreadId` is storage, not the next target. Do not use
-`t3_thread_send`, `create_threads`, or `t3_thread_launch` for review.
-
-If T3 tools are not listed, try one direct capability call. Outside T3, use
-a native Astra subagent and keep its ID. In Claude Code, use a custom subagent
-only if it is set up to run Astra. If no route runs Astra, report the blocker. Do
-not substitute a model.
-
-Do not edit scoped files while review runs. Wait for the notice. Do not
-poll or start a second reviewer. Timeout, error, or no reply is not
-approval. On failure, cancel, verify stop, restart with the ledger.
-
-Round 1 brief (T3 children get no history):
-
-```
-Review only. Do not edit, commit, push, comment on PRs, or start subagents.
-Repo: <abs path> Base: <sha> Intent: <intent> Out of scope: <scope> Checks: <results>
-See: git diff <base> [-- <paths>]; git status --short (read untracked).
-Read surrounding code. Find bugs, broken callers, mismatch with intent.
-Skip style unless it hides a bug. Hold to the smallest change. Flag code,
-guards, or low-value/redundant tests the intent does not need (name the fix:
-delete, trim, or fold). Do not ask for permanent tests on rare cases, UI
-polish, or nits; ask for a test only when you name the realistic future
-regression and why existing checks miss it. Other paths, rare cases, small
-perf, extra compat: nits.
-blocker = intended case wrong. should = real bug callers will hit, in intent. nit = rest.
-Reply:
-VERDICT: APPROVE or CHANGES
-S1 [blocker|should|nit] <file>:<line> <claim>. Fix: <suggestion> (stable ids)
+```sh
+# First round
+codex exec --sandbox read-only --model gpt-6.3-astra --json -
+# Later rounds
+codex exec --sandbox read-only --model gpt-6.3-astra --json resume "$thread_id" -
 ```
 
-## 3. Answer findings
+Replace the example model only when the user names another version. Verify
+the selected model and use a private task directory under `/var/tmp` for
+any saved review output. Do not run a second review skill alongside Astra.
 
-Check each finding and severity yourself. Another path, rare case, small
-cost, or a bare "add a test" ask that does not clear the repo's testing bar
-is a nit, whatever label it came with.
+Wait for the completion notice. Leave scoped files untouched while the reviewer
+works. Never poll or start a parallel review. On failure or timeout, cancel,
+confirm the reviewer stopped, then retry with the ledger. Silence gives no approval.
 
-- Agree: smallest fix. Prefer delete or narrow over new lock, cache,
-  helper, or option. Fix the case that happened and prove the fix (repro,
-  throwaway test, or runtime check). Commit a permanent test only if it
-  clears the repo's testing bar; delete throwaway repro tests after
-  verifying. Never add tests to satisfy a nit or optional suggestion.
-- Disagree: say why, with evidence (file:line, test, output).
-- Out of scope or nit: decline in one line. List as follow-up.
+Give the reviewer this brief with the placeholders filled in.
 
-Update the ledger. Re-run checks and `git diff --shortstat <base>`. If
-review grew the diff, cut first. Do not agree just to end the loop.
+```text
+Review only. Do not edit, commit, push, post comments, or start subagents.
+Repository <absolute path>, base <sha>, head <sha>.
+Intent <intent>. Out of scope <exclusions>. Checks <results>.
+Run <diff command> and git status --short. Read relevant untracked files
+and surrounding code. Look for bugs, broken callers and gaps in the intent.
+Ignore style unless it hides a bug. Name the smallest fix, including code
+or redundant tests to delete, trim or fold. Request a permanent test only
+for a realistic regression that existing coverage misses.
+Use blocker for a broken intended case, should for a real in-scope bug
+callers will hit, and nit for everything else.
+Return VERDICT: APPROVE or CHANGES. Give each finding a stable ID such as S1,
+severity, file and line, evidence, and the smallest fix.
+```
 
-## 4. Next round
+## Resolve findings
 
-Start one only if budget remains and a blocker or should is open, behavior code
-changed, or approval does not cover the current behavior diff. Use a fresh
-`delegate_task` in T3, or follow up the saved native ID. Send the round 1 brief,
-the ledger (`fixed:` / `disagree:` / `declined:` + evidence), the same base
-diff, and the change since last round. Tell Astra: open ids and changed code only.
-Mark each old id `resolved` or `still open: <reason>`.
+Keep a private ledger of rounds, finding IDs, severity, outcomes, and evidence.
+Record reviewer ID, provider, model, effort and usage only when exposed.
 
-## 5. Stop and ship
+- Confirm each claim and severity. Treat rare cases, unrelated paths, minor
+  performance costs and unsupported test requests as nits.
+- For confirmed bugs, make the smallest fix and reproduce the case to verify it.
+  Keep permanent tests only when the repository's testing criteria justify them.
+  Remove throwaway repro tests after verification. Never add tests for nits.
+- Give file and line references or test output for disagreements. Record a
+  short reason for each declined nit or out-of-scope item and list follow-ups.
+- Rerun checks and `git diff --shortstat <base>`. Trim unnecessary growth.
 
-Agreed: APPROVE on the current behavior diff, no blocker or should open,
-no concern of your own. Stuck: an item stays disputed after two replies,
-or budget ends. Show both sides in 2-3 lines each. The user decides.
-Budget end is not approval.
+## Repeat only when needed
 
-Do not push during the loop. Push after agreement only if the user asked
-to push, ship, or update the PR. If you push to a PR, add above the model
-blurb:
+Allow three rounds total. Extend to five only at the user's request or while
+evidence supports an open blocker or should involving security, permissions,
+authentication, data loss, state, or concurrency.
 
-`Reviewed with astra-loop: <N> rounds with <model>. Astra verdict: approved`.
+Round one covers the full change. Repeat only for an open blocker or should,
+a behavior change, or missing approval on the current behavior diff. Send the
+original brief, ledger, same base diff, and changes since the prior round.
+Ask Astra to review only changed code and open IDs, marking each resolved or
+still open with a reason. Stop on nits alone. Documentation, comment or
+formatting changes and trimming low-value tests need no further round.
 
-Add `on <effort>` only if verified.
+## Finish
 
-Report: rounds, model, what Astra changed, diff size before/after, fixed and
-declined findings with reasons, usage if exposed (else say not), pushed or not.
+Require approval on current behavior, no open blockers or shoulds, and no
+remaining concerns of your own. If an item stays disputed after two replies
+or the budget ends without agreement, summarize both positions and let the
+user decide. Exhausting the budget gives no approval.
+
+Keep changes local during review. After agreement, push only when authorized
+to push, ship or update the PR. If pushing to a PR, add a review note above
+the model disclosure with the round count, verified model, effort if known,
+and Astra's approval. Merge only with authorization and after repository checks.
+
+Report rounds, model, changes prompted by review, before and after diff size,
+fixed and declined findings with reasons, usage if available, and push status.
+
+Adapted from [t3dotgg/tstack](https://github.com/t3dotgg/tstack/blob/1b7c50ecfdd85154180fa0282a75a7f635ea451e/skills/sol-loop/SKILL.md).
+See [LICENSE](LICENSE).

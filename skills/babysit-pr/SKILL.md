@@ -75,7 +75,8 @@ used up, the REST limit is separate and usually still has room. Use
 
 ## Reviews
 
-Only act on checks and comments newer than the latest push. Verify every bot
+Check open findings from earlier pushes as well as new feedback. Read
+review summaries and outside-diff comments alongside inline threads. Verify every bot
 finding against the source before changing code. Fix real findings and CI
 failures, distinguish repository failures from infrastructure flakes, and reply
 with a written reason when dismissing false positives.

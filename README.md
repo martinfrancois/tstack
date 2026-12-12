@@ -1,53 +1,81 @@
+> [!IMPORTANT]
+> **Keep this fork during cleanup.** I use it to preserve my own customizations to
+> [Theo Browne's tstack](https://github.com/t3dotgg/tstack). I maintain these changes
+> here and do not intend to contribute them upstream. Target `martinfrancois/tstack`
+> for all pull requests from this checkout.
+
 # tstack
 
-The agent skills I use every day, cleaned up so anyone can use them. They work
-in Claude Code and Codex. Some use [T3 Code](https://github.com/pingdotgg/t3code)
-features when they are available and fall back to native tools when they are
-not.
+These are the agent skills I use in Codex, Claude Code and other coding tools.
+I keep personal permissions in my local agent instructions. Installing these
+skills does not grant permission to publish or merge anything.
+
+## Check for updates
+
+Run these commands in a clone of this fork. Add the upstream remote once.
+
+```sh
+git remote add upstream https://github.com/t3dotgg/tstack.git
+git remote set-url --push upstream DISABLED
+git config remote.pushDefault origin
+gh repo set-default martinfrancois/tstack
+```
+
+To see new upstream commits and the customizations on my side, run
+
+```sh
+git fetch upstream main
+git log --oneline main..upstream/main
+git diff --stat main...upstream/main
+git diff --stat upstream/main...main
+```
+
+The first diff shows Theo's changes since the last common commit. The second
+shows mine. Review updates in a separate worktree if the active installation
+links to this checkout. Merge `upstream/main` on a branch and open a PR against
+this fork. Check upstream edits to `sol-loop` against the renamed `astra-loop`.
 
 ## Skills
 
-| Skill | Say | What it does |
-|---|---|---|
-| `full-send` | "full send" | Takes a change to a merged PR with nobody watching: proves it, reviews it, files it, babysits it, merges it. |
-| `full-stop` | "full stop" | Same as `full-send`, but stops when the PR is ready for you to merge. |
-| `council` | "council" | Gets review from three models from different providers, and loops until they agree. |
-| `astra-loop` | "astra loop" | Reviews a change with GPT-6.3 Astra in a loop until both agents agree. |
-| `file-pr` | "file a PR" | Files a short PR that leads with the problem, not an inventory of changes. |
-| `takeover` | "take over" | Finishes someone else's PR, branch, or agent thread, and keeps their credit. |
-| `babysit-pr` | "babysit" | Watches a PR through CI and review bots, and fixes the real findings. |
-| `modernize` | "modernize" | Rebases an old PR and decides if it should still exist. |
-| `catch-up` | "catch up" | Gets you back into an old thread: drops and cleans up obsolete work, or modernizes it and summarizes where it stands. |
-| `leaving-pr-comments` | (automatic) | Formats comments that an agent posts on your behalf. |
-
-Some skills call others. Install the ones they need too:
-
-- `full-send` uses `astra-loop`, `file-pr`, and `babysit-pr`.
-- `full-stop` uses `full-send`.
-- `takeover` uses `modernize`, `file-pr`, `babysit-pr`, and `leaving-pr-comments`.
-- `file-pr`, `babysit-pr`, `modernize`, and `catch-up` use `leaving-pr-comments`.
+| Skill | What it does |
+| --- | --- |
+| `full-send` | Takes an authorized change through testing, review, filing and merge. |
+| `full-stop` | Prepares a PR and leaves the merge to me. |
+| `council` | Compares independent perspectives on the same task. |
+| `astra-loop` | Reviews a change with GPT-6.3 Astra and checks fixes. |
+| `file-pr` | Opens a PR describing the problem, solution and verification. |
+| `takeover` | Finishes a handoff, including contributor PRs and linked issues, while preserving credit. |
+| `babysit-pr` | Watches CI and reviews, including findings on earlier pushes. |
+| `modernize` | Checks whether a change still fits and adapts it to the current base. |
+| `catch-up` | Reassesses unfinished work from an earlier thread. |
+| `leaving-pr-comments` | Checks the destination and approval requirements before posting. |
 
 ## Install
 
-```bash
-git clone https://github.com/t3dotgg/tstack
-cp -R tstack/skills/* ~/.claude/skills/   # Claude Code
-cp -R tstack/skills/* ~/.codex/skills/    # Codex
+Clone this fork and link the skill directories into the agent's skills directory.
+For example, on a fresh Codex installation with no existing copies of these skills, run
+
+```sh
+git clone https://github.com/martinfrancois/tstack.git
+cd tstack
+mkdir -p "$HOME/.codex/skills"
+for skill in "$PWD"/skills/*; do
+  target="$HOME/.codex/skills/${skill##*/}"
+  if [ ! -e "$target" ] && [ ! -L "$target" ]; then
+    ln -s "$skill" "$target"
+  fi
+done
 ```
+
+The loop skips existing installations. Compare local changes before replacing
+any copy. Use `~/.claude/skills` for Claude Code. Install the whole set because
+the skills call each other. Restart the agent to refresh its skill list.
 
 ## Requirements
 
-- An authenticated [GitHub CLI](https://cli.github.com) (`gh`).
-- `python3` for `babysit-pr`'s `pr-wait` script.
-- `council` and `astra-loop` need subagents on other providers' models. T3 Code
-  does this with `delegate_task`. Otherwise you need a harness that can run
-  those models.
-
-## Make them yours
-
-These are starting points. Edit them. Put personal settings, like which models
-sit on your council, in your `CLAUDE.md` or `AGENTS.md`, so you can update the
-skills without losing them.
+- An authenticated [GitHub CLI](https://cli.github.com) for GitHub operations.
+- Python 3 for the `babysit-pr` watcher.
+- Access to the requested review model for `astra-loop`.
 
 ## License
 

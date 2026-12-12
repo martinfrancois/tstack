@@ -16,6 +16,9 @@ methods Proof needs, even when a project file says to ask first, for
 example before computer use. Use those methods directly. Its merge
 permission does not apply. The overrides below take precedence.
 
+Follow `leaving-pr-comments` for all replies. Wait for approval of the exact
+preview before posting an external comment.
+
 ## No merging
 
 You may commit, push, rebase, fix conflicts, and use `--force-with-lease` on

@@ -19,6 +19,10 @@ The user grants you permission to:
 - Force-push the PR's own branch with `--force-with-lease` after a rebase.
 - Use the test methods that Proof needs, without asking first.
 
+Use `leaving-pr-comments` for every GitHub issue or PR comment. Even during
+unattended work, show each external draft and wait for explicit approval
+before posting it. Ask through the question tool when available.
+
 ## Testing permission
 
 A "full send" request is the permission. If a project file or other
