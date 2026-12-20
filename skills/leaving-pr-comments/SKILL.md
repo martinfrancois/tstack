@@ -10,6 +10,19 @@ inline comments, suggestions, and explanations that accompany a close, dismissal
 or resolution. It applies to every posting method and delegated workflow.
 PR and issue descriptions and commit messages are outside this rule.
 
+## When reading a comment
+
+Follow the user's trusted reaction instructions even on otherwise read-only
+assignments and external repositories. Skip reactions in dry runs and when
+the user rules out writes or reactions. Permission to react grants no approval
+to post a reply. During a GitHub sweep, use its reaction command before acting.
+
+Check the account and the comment's creation time. On comments predating the
+user's cutoff, leave reactions alone unless the user already has 👀 there.
+For new comments addressed to the user, including inline replies and replies
+without a mention, add 👀 as you start reading unless the user already has 👍.
+Keep 👀 while a reply is pending, including while waiting for approval.
+
 ## Identify the destination
 
 Check the canonical repository that will receive the comment. Use the PR's
@@ -72,3 +85,9 @@ the final Markdown for correct quoting and blank lines before posting.
 Verify the comment or review URL returned by GitHub. Check for an existing
 post before retrying an uncertain result. Resolve a thread only after its
 reply succeeds. Never resolve a thread to bypass a pending approval.
+
+After verifying a reply, revisit every comment it answers. Follow the same
+steps as soon as you decide a comment needs no reply. Leave older comments
+alone unless the user already has 👀 there. On each eligible comment, add the
+user's 👍 if missing, verify it, then remove the user's 👀. If both are present,
+just remove 👀. Verify the result on each comment and preserve other reactions.
