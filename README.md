@@ -33,7 +33,7 @@ git diff --stat upstream/main...main
 The first diff shows Theo's changes since the last common commit. The second
 shows mine. Review updates in a separate worktree if the active installation
 links to this checkout. Merge `upstream/main` on a branch and open a PR against
-this fork. Check upstream edits to `sol-loop` against the renamed `astra-loop`.
+this fork. Check upstream edits to `sol-loop` against the renamed `review-loop`.
 
 ## Skills
 
@@ -42,7 +42,7 @@ this fork. Check upstream edits to `sol-loop` against the renamed `astra-loop`.
 | `full-send` | Takes an authorized change through testing, review, filing and merge. |
 | `full-stop` | Prepares a PR and leaves the merge to me. |
 | `council` | Compares independent perspectives on the same task. |
-| `astra-loop` | Reviews a change with GPT-6.3 Astra and checks fixes. |
+| `review-loop` | Reviews a change with GPT-6.3 Astra and checks fixes. Uses Claude Opus 5.6, then Gemini 4 Neon, when usage runs out. |
 | `file-pr` | Opens a PR describing the problem, solution and verification. |
 | `takeover` | Finishes a handoff, including contributor PRs and linked issues, while preserving credit. |
 | `babysit-pr` | Watches CI and reviews, including findings on earlier pushes. |
@@ -70,12 +70,14 @@ done
 The loop skips existing installations. Compare local changes before replacing
 any copy. Use `~/.claude/skills` for Claude Code. Install the whole set because
 the skills call each other. Restart the agent to refresh its skill list.
+`review-loop` replaces `astra-loop`. Remove the old copy or link when you update.
 
 ## Requirements
 
 - An authenticated [GitHub CLI](https://cli.github.com) for GitHub operations.
 - Python 3 for the `babysit-pr` watcher.
-- Access to the requested review model for `astra-loop`.
+- Codex with GPT-6.3 Astra for `review-loop`. The `claude` and `agy` command line
+  tools are needed only for its fallback models.
 
 ## License
 

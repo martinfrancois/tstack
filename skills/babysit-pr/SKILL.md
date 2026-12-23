@@ -22,7 +22,7 @@ a check fails, the required checks pass, someone comments or reviews, or the
 branch conflicts.
 
 - **Only the thread that owns the PR watches it.** If you are a delegated
-  child task (a reviewer, an Astra round, any `delegate_task` child), never call
+  child task (a reviewer, a review-loop round, any `delegate_task` child), never call
   `watch_pull_request`. The parent owns the PR. Do not watch PRs you are not
   working on.
 - **A wake is news, not a merge decision.** Check the merge gate yourself.
@@ -100,7 +100,8 @@ repo's testing bar (do not add a test by default for every review-round fix).
 Decline the rest with a written reason (citing the repo's testing bar when
 declining test asks), and list them as follow-ups: unneeded tests, guards for
 edge cases that do not matter, extra integration or compatibility, and small
-performance costs. Prefer the fix that deletes or narrows code.
+performance costs. Prefer the fix that deletes or narrows code. If review fixes
+still make the PR meaningfully larger, stop and ask the user before doing more.
 
 ## Base branch and merging
 

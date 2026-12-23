@@ -73,7 +73,9 @@ For authorized implementation work, fix confirmed in-scope problems and have
 the council reassess the changes. Count each full pass as one round. Finish
 when substantive concerns are resolved. If disagreement persists without new
 evidence, report the trade-off for the user to decide. Avoid scope growth,
-extra tests and new helpers solely to satisfy optional nits or raise scores.
+extra tests and new helpers solely to satisfy optional nits or raise scores. If
+review fixes still make the change meaningfully larger, stop and ask the user
+before doing more.
 
 For code reviews, report rounds and a table with one row per persona and one
 column per round. Write `no score` for a missing score. Never invent one.
