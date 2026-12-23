@@ -41,7 +41,8 @@ limit or a sign-in problem is not a used-up limit. Retry it or report it.
 If all three are used up, stop and report the earliest reset. There is no approval then.
 
 If the user names a model, use only that one and report the blocker if it is
-unavailable. Never use a model or version that is neither named nor in the list.
+unavailable. The old names "astra loop" and "sol loop" alone do not name a model.
+Never use a model or version that is neither named nor in the list.
 
 When the reviewer changes during a loop, give the new one the original brief,
 the full diff and the ledger. Its first round covers the full change. The round
@@ -62,16 +63,19 @@ exact model. Never start a second reviewer alongside it.
   `followup_task` for later rounds.
 - **Claude Code**, for Opus: start one fresh `Agent` with `model: "opus"` and no
   fork, so that it does not inherit your conclusions. Have it report its exact
-  model ID. Keep its ID and use `SendMessage` for later rounds.
+  model ID. If it is not `claude-opus-5-6`, use the command line below. Keep its
+  ID and use `SendMessage` for later rounds.
 - **Anywhere else**: use the command line tool of the chosen model, below.
 
 Honor the user's effort setting if specified. Keep the brief and any saved
-output in a private task directory under `/var/tmp`, never in the repository.
+output in a private task directory, never in the repository. Create it with
+`mktemp -d /var/tmp/review.XXXXXX`.
 
 ### Command line reviewers
 
 Run these from the repository and allow several minutes for each round. Keep
-the returned ID private and use the same conversation on later rounds.
+the returned ID private and use the same conversation on later rounds. Set `task`,
+`id` and `read_only` in every shell call that uses them.
 
 ```sh
 # Astra. The ID is thread_id in the first JSON event.
@@ -79,8 +83,8 @@ codex exec --sandbox read-only --model gpt-6.3-astra --json - < "$task/brief.md"
 codex exec --sandbox read-only --model gpt-6.3-astra --json resume "$id" - < "$task/round2.md"
 
 # Opus. The ID is session_id. modelUsage names the model that answered.
-claude -p --model claude-opus-5-6 --tools "Read,Grep,Glob" --output-format json < "$task/brief.md"
-claude -p --model claude-opus-5-6 --tools "Read,Grep,Glob" --output-format json --resume "$id" < "$task/round2.md"
+claude -p --model claude-opus-5-6 --tools "Read,Grep,Glob" --strict-mcp-config --output-format json < "$task/brief.md"
+claude -p --model claude-opus-5-6 --tools "Read,Grep,Glob" --strict-mcp-config --output-format json --resume "$id" < "$task/round2.md"
 
 # Gemini. The ID is conversation_id.
 read_only='{"permissions":{"allow":["read_file(*)"]}}'

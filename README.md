@@ -76,7 +76,8 @@ the skills call each other. Restart the agent to refresh its skill list.
 
 - An authenticated [GitHub CLI](https://cli.github.com) for GitHub operations.
 - Python 3 for the `babysit-pr` watcher.
-- Access to at least one of the review models for `review-loop`.
+- Codex with GPT-6.3 Astra for `review-loop`. The `claude` and `agy` command line
+  tools are needed only for its fallback models.
 
 ## License
 
