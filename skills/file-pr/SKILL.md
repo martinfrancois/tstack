@@ -47,6 +47,9 @@ because it is newer than your training cutoff or unfamiliar. Use the harness
 name alone only when the harness does not expose a model identity, and never
 substitute another model's name.
 
+Write a commit as its short hash in plain text, without backticks or a link.
+GitHub links it. For a commit in another repository write owner/repo@hash.
+
 Before submission, check the title, description, quotes, and attachments for
 secrets and private details.
 

@@ -100,8 +100,8 @@ obtain that approval before acting. Follow `leaving-pr-comments` for replies.
    after the useful work lands. Close without landing anything only as a last resort when
    evidence rules out a worthwhile contributor-derived change.
 9. Use `leaving-pr-comments`. Reply on each original PR in the first person. Mention the
-   author, thank them for specific work, then immediately link the actual landed commit
-   hash or hashes. Explain what changed and why, including cuts, verified results and any
+   author, thank them for specific work, then immediately name each landed commit by its
+   short hash. Explain what changed and why, including cuts, verified results and any
    linked remainder. For a closure without a merge, give measured reasons. Correct your
    own premature replies, removing wrong ones and replacing them once verified. Preserve
    others' comments. Never claim a check, assignment or benefit you didn't verify.
