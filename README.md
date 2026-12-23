@@ -33,8 +33,15 @@ git diff --stat upstream/main...main
 The first diff shows Theo's changes since the last common commit. The second
 shows mine. Review updates in a separate worktree if the active installation
 links to this checkout. Merge `upstream/main` on a branch and open a PR against
-this fork. Check upstream edits to `sol-loop` against the renamed `review-loop`
-and edits to `council` against `model-council` as well.
+this fork. Check upstream edits against the renamed skills listed below.
+
+### Fork renames
+
+| Fork skill | Upstream / former name | Reason |
+| --- | --- | --- |
+| `review-loop` | `sol-loop` (formerly `astra-loop`) | Supports multi-model quota fallback instead of a single model. |
+| `model-council` | `council` | Separates multi-model council from the fork's persona-based `council`. |
+| `leaving-comments` | `leaving-pr-comments` | Covers all GitHub comments (issues, PRs, reviews, discussions), not only PRs. |
 
 ## Skills
 
@@ -50,7 +57,7 @@ and edits to `council` against `model-council` as well.
 | `babysit-pr` | Watches CI and reviews, including findings on earlier pushes. |
 | `modernize` | Checks whether a change still fits and adapts it to the current base. |
 | `catch-up` | Reassesses unfinished work from an earlier thread. |
-| `leaving-pr-comments` | Checks the destination and approval requirements before posting. |
+| `leaving-comments` | Checks destination ownership, reactions, and approval requirements before posting GitHub comments. |
 
 ## Install
 
@@ -72,7 +79,8 @@ done
 The loop skips existing installations. Compare local changes before replacing
 any copy. Use `~/.claude/skills` for Claude Code. Install the whole set because
 the skills call each other. Restart the agent to refresh its skill list.
-`review-loop` replaces `astra-loop`. Remove the old copy or link when you update.
+`review-loop` replaces `astra-loop`, and `leaving-comments` replaces
+`leaving-pr-comments`. Remove old copies or links when you update.
 
 ## Requirements
 

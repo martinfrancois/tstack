@@ -1,4 +1,0 @@
-interface:
-  display_name: "GitHub PR and issue comments"
-  short_description: "Check ownership and preview external comments for approval"
-  default_prompt: "Use $leaving-pr-comments to prepare my GitHub reply and follow the approval rule for its destination."
