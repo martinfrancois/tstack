@@ -16,10 +16,11 @@ Use these three at high effort unless the user names others:
 - Claude Opus 5.6 (`claude-opus-5-6`)
 - Gemini 4 Neon (`gemini-4-neon-high` in Antigravity)
 
-If a model hits its usage limit, continue with the others and report its reset
-time. If a model fails for another reason, retry once, then continue and report
-why. Never substitute another model or version. Stop and tell the user if fewer
-than two models are available.
+If a model hits its usage limit, its known reset time is still ahead, or its T3
+Code task never starts, skip it in every round, continue with the others, and
+report why, with any reset time. If a model fails for another reason, retry
+once, then continue and report why. Never substitute another model or version.
+Stop and tell the user if fewer than two models are available.
 
 ## Run rounds
 

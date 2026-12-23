@@ -20,12 +20,13 @@ Use the first model whose usage is not exhausted (old names "astra loop" and
 2. Claude Opus 5.6 (`claude-opus-5-6`)
 3. Gemini 4 Neon at high effort (`gemini-4-neon-high` in Antigravity)
 
-Move down only when the provider reports a usage limit or quota exhaustion;
-skip that model for the rest of the task and record its reset time. Timeouts,
-busy errors, short rate limits, or auth errors are not quota exhaustion: retry
-or report them. If the user names a model, use only that one and report if
-unavailable. Never substitute an unlisted model. If all three are exhausted,
-stop and report the earliest reset (no approval).
+Move down only when the provider reports a usage limit or quota exhaustion, its
+known reset time is still ahead, or its T3 Code task never starts.
+Skip that model for the rest of the task and report why, with any reset time.
+Timeouts, busy errors, short rate limits, or auth errors are not quota
+exhaustion: retry or report them. If the user names a model, use only that one
+and report if unavailable. Never substitute an unlisted model. If all three are
+unavailable, stop and report the earliest known reset (no approval).
 
 If the reviewer changes mid-loop, give the new model the original brief, full
 diff, and ledger (keeping the existing round budget).
@@ -36,7 +37,11 @@ Use the first available route for the chosen model, verify its exact model ID,
 and honor any user-specified effort. Never run a second reviewer alongside it.
 
 - **T3 Code** (all three): call `orchestrator_capabilities` if needed, then
-  `delegate_task` with `role: "review"` and `mode: "async"`.
+  `delegate_task` with `role: "review"` and `mode: "async"`. Stay in your turn
+  for about 3 minutes, then call `task_status` once, despite T3's advice not to
+  poll. `queued` or `starting` means the review has not started, even when
+  `workState` is `working`: report it that way, never as running. Stop it with
+  `task_cancel` and move down.
 - **Codex** (Astra): check `list_agent_models`, use `spawn_agent` with
   `fork_turns="none"` and `model="gpt-6.3-astra"`, then `followup_task` for
   later rounds.
