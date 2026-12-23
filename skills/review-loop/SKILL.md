@@ -20,9 +20,11 @@ Use the first model whose usage is not exhausted (old names "astra loop" and
 2. Claude Opus 5.6 (`claude-opus-5-6`)
 3. Gemini 4 Neon at high effort (`gemini-4-neon-high` in Antigravity)
 
-Before each Astra round, run `python3 scripts/codex-usage` from this skill's
-directory. On exit 3 (used up), skip Astra and say until when. Otherwise,
-continue.
+Before each Astra round, run `python3 scripts/codex-usage` from the
+`review-loop` skill's directory. It reads the account of the plain `codex`
+command, so skip this check if the review may use another one (T3 Code lists
+several Codex instances or runs it on another machine). On exit 3 (used up),
+skip Astra and say until when. Otherwise, continue.
 
 Move down only when a usage limit or quota is exhausted or a T3 Code task never
 starts. Skip that model for the rest of the task and report why, with any reset

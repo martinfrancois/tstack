@@ -13,7 +13,7 @@ import sys
 import time
 from datetime import datetime
 
-TIMEOUT = 20
+TIMEOUT = 18  # plus up to 2 seconds to stop the server
 
 
 def on_alarm(*_):
@@ -48,10 +48,16 @@ def read_limits():
     finally:
         signal.alarm(0)
         try:
-            os.killpg(server.pid, signal.SIGKILL)
-        except OSError:  # already gone
+            server.stdin.close()  # the server exits by itself on end of input
+            server.wait(timeout=2)
+        except (OSError, subprocess.TimeoutExpired):
             pass
-        server.wait()
+        finally:
+            try:
+                os.killpg(server.pid, signal.SIGKILL)
+            except OSError:  # already gone
+                pass
+            server.wait()
 
 
 def judge(limits):
