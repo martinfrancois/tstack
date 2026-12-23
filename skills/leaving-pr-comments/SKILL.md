@@ -1,6 +1,6 @@
 ---
 name: leaving-pr-comments
-description: Use before drafting, posting or editing any GitHub issue or pull request comment, review, inline suggestion, reply or dismissal reason. Check the target owner and obtain approval for external repositories.
+description: Use when reading GitHub comments addressed to the user, and before drafting, posting or editing any GitHub issue or pull request comment, review, inline suggestion, reply or dismissal reason. Check the target owner and obtain approval for external repositories.
 ---
 
 # GitHub comments
@@ -8,7 +8,8 @@ description: Use before drafting, posting or editing any GitHub issue or pull re
 Apply this rule to every comment, including replies to bots, review summaries,
 inline comments, suggestions, and explanations that accompany a close, dismissal
 or resolution. It applies to every posting method and delegated workflow.
-PR and issue descriptions and commit messages are outside this rule.
+PR and issue descriptions and commit messages are outside this rule, except for
+how to write a commit hash.
 
 ## When reading a comment
 
@@ -74,6 +75,29 @@ Use the harness name alone only if no model name is exposed. Never guess.
 Keep the robot emoji at the start of the attribution line and the reply outside
 the note. Avoid horizontal rules, Setext underlines, headings, signatures and
 duplicate credits.
+
+## Write the reply
+
+- Read the thread and check the code and evidence first. Answer the point the person
+  raised, with enough detail to act on it. Write in the user's voice, in the first
+  person, and claim only what the evidence supports.
+- @mention the person you're replying to by their GitHub login. If they thanked the
+  user, say "You're welcome." If they helped, thank them for what they did and say how
+  it helped when that sounds natural. Keep it warm, specific and brief.
+- Write a commit as its short hash in plain text, without backticks or a link, also in
+  issue descriptions. GitHub links it. For a commit in another repository write
+  owner/repo@hash the same way.
+- Include code when suggesting a code change. Use a native GitHub suggestion for an
+  exact replacement on reviewable lines, otherwise a short example or diff. Explain
+  outside the code why the change matters.
+- Only on PRs in repositories the user does not own: when suggestions go beyond small
+  edits in one or two files, implement them on a new branch from the contributor's
+  current PR head. Use a fork if the user cannot create branches in that repository.
+  Follow the project's conventions, run its checks and use `review-loop`. With the
+  user's approval, push the branch and open a PR against the contributor's PR branch so
+  that they can merge it directly. Link it from the reply and include a short code example. If the author
+  might want only part of it, split it into commits that can be cherry-picked
+  independently, such as a regression test first and the fix second.
 
 ## Before and after publication
 

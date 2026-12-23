@@ -10,10 +10,10 @@ measurement and describe the tied result.
 
 ## A reply after narrowing scope
 
-After the required attribution, use the actual login and commit URL in this shape.
+After the required attribution, use the actual login and commit in this shape.
 
 ```md
-> @author Thank you for checking the boundary cases. I landed your test in [short hash](commit-url).
+> @author Thank you for checking the boundary cases. I landed your test in 1a2b3c4.
 > The two schedules were within run-to-run variation on the clips I measured, so I kept the
 > current schedule. Next time please use the [PR template](template-url) and include the commands.
 ```
