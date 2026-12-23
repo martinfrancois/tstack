@@ -1,6 +1,6 @@
 ---
 name: council
-description: Use when the user requests a council. Have independent personas tackle the same request from different perspectives, then compare their evidence and disagreements.
+description: Use when the user requests a council, except a "model council", which is the model-council skill. Have independent personas tackle the same request from different perspectives, then compare their evidence and disagreements.
 ---
 
 # Council
