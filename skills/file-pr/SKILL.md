@@ -5,9 +5,9 @@ description: File a concise pull request. Use when the user asks to file, open, 
 
 # File PR
 
-Before filing, check whether a PR for this branch already exists. Review the
-diff locally against the base branch (usually `origin/main`) to make sure its
-contents match the goal.
+Before filing, check whether a PR for this branch already exists and review the
+diff against the base branch (usually `origin/main`) to verify it matches the
+goal.
 
 PR titles usually become commit messages, so follow the repository's title
 conventions. Look at recently merged PRs and Git history for examples. Prefer a
@@ -33,30 +33,22 @@ GOOD
 
 > ✅ My "new worktree" default was ignored when starting new threads on existing worktrees. Super unintuitive. Now your preferences always apply.
 
-Include a brief Verification section stating how you proved the change (repro
-command output, temporary test run before cleanup, scenario run, or
-before/after captures). When no permanent test cleared the repo's bar, write
-`Tests kept: none` and show the proof instead.
+- **Verification:** Include a brief section showing how you proved the change
+  (write `Tests kept: none` when no permanent test cleared the repo's bar, and
+  show the proof instead).
+- **Commits:** Write commit hashes as plain short hashes without backticks or
+  links (GitHub auto-links them); use `owner/repo@hash` across repositories.
+- **Attribution:** Follow trusted local instructions and the target
+  repository's convention on AI attribution footers. When a footer is required,
+  use the harness-reported human-readable model name (never substitute another
+  model or omit an unfamiliar reported name).
+- **Privacy:** Check title, body, quotes, and attachments for secrets or
+  private details before submitting.
 
-End the description with the model name and harness that made the changes, for
-example `Created with <model> in <harness>.` Include subagent models that wrote
-part of the change. Use the human-readable model name reported by the harness,
-runtime info, or model catalog rather than a raw slug. Treat models reported by
-the harness as public by default; do not omit or replace a known model name
-because it is newer than your training cutoff or unfamiliar. Use the harness
-name alone only when the harness does not expose a model identity, and never
-substitute another model's name.
+Open a real PR rather than a draft so CI and review bots run (unless the user
+asked for a draft). If `gh pr create` hits the GraphQL rate limit, fall back to
+REST:
+`gh api repos/<owner>/<repo>/pulls -f title=... -f head=... -f base=... -F body=@<file>`.
 
-Write a commit as its short hash in plain text, without backticks or a link.
-GitHub links it. For a commit in another repository write owner/repo@hash.
-
-Before submission, check the title, description, quotes, and attachments for
-secrets and private details.
-
-Open a real PR rather than a draft so review bots run. If `gh pr create` fails
-because the GraphQL rate limit is used up, open it through REST with
-`gh api repos/<owner>/<repo>/pulls -f title=... -f head=... -f base=... -F body=@<file>`. If the user also asked
-to babysit it, continue with the `babysit-pr` skill.
-
-Do not post a follow-up PR comment unless it serves the user's request. When a
-comment is needed, use the `leaving-pr-comments` skill.
+If asked to babysit the PR, continue with `babysit-pr`. Do not post a follow-up
+PR comment unless needed (use `leaving-comments` when you do).
