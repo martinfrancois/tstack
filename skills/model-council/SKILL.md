@@ -50,8 +50,8 @@ directory for each model, so that none comes across another's answer.
 - Fix confirmed bugs within scope, but only if the user asked for changes. Then
   run another round with fresh contexts, the original brief and the current state.
 - Stop when every available model reaches the target score, if there is one, and no
-  confirmed substantive finding is open. Stop after three rounds unless the user
-  asks for more. Report what is still open.
+  confirmed substantive finding is open. Also stop when a round leads to no fixes,
+  and after three rounds unless the user asks for more. Report what is still open.
 - Never add tests or helpers just to raise a score. If fixes make the change
   meaningfully larger, stop and ask the user before doing more.
 
