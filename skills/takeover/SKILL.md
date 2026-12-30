@@ -37,8 +37,17 @@ changes.
 Apply to every PR in scope (including earlier intake-only closures). Use
 `full-send` only when authorized; narrower instructions win. Missing
 paperwork, assignment, or personal declarations are separate from technical
-value: never attest for a contributor, and use a replacement PR with truthful
-declarations when authorized.
+value: never attest for a contributor, leave their boxes exactly as they are,
+and carry on.
+
+**Land the contributor's own PR**, so that GitHub credits them with a merge.
+Approve its held CI run only after reading the whole diff, finding it safe to
+run, and checking that the run is for the head you read. Push needed fixes to
+its branch when maintainer edits are allowed; an authorized takeover covers
+that. Open a replacement PR only when a needed change cannot be pushed there, a
+required check cannot pass there, or its parts must land separately, and name
+that reason in the replacement. An unticked box, a missing template, or earlier
+replacements for such gaps are no reason.
 
 Read [examples](references/examples.md) and
 [issue closure](references/hard-stops.md) before splitting or closing.
