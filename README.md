@@ -52,7 +52,7 @@ this fork. Check upstream edits against the renamed skills listed below.
 | `council` | Compares independent perspectives on the same task. |
 | `model-council` | Compares GPT-6.3 Astra, Claude Opus 5.6 and Gemini 4 Neon on the same task. |
 | `review-loop` | Reviews a change with GPT-6.3 Astra and checks fixes. Uses Claude Opus 5.6, then Gemini 4 Neon, when usage runs out. |
-| `file-pr` | Opens a PR describing the problem, solution and verification. |
+| `file-pr` | Gets the change approved by `review-loop`, then opens a PR describing the problem, solution and verification. |
 | `takeover` | Finishes a handoff, including contributor PRs and linked issues, while preserving credit. |
 | `babysit-pr` | Watches CI and reviews, including findings on earlier pushes. |
 | `modernize` | Checks whether a change still fits and adapts it to the current base. |
