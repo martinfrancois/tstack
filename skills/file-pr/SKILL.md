@@ -9,6 +9,12 @@ Before filing, check whether a PR for this branch already exists and review the
 diff against the base branch (usually `origin/main`) to verify it matches the
 goal.
 
+**Review first:** Open a PR only after `review-loop` approved its change, however
+small or urgent. Only the user explicitly saying to skip the review waives this.
+A deadline or "just open it" does not: say that the review takes a few minutes,
+and run it. If a loop already approved this change (for example in `full-send`
+or `takeover`), that approval counts, so do not start another.
+
 PR titles usually become commit messages, so follow the repository's title
 conventions. Look at recently merged PRs and Git history for examples. Prefer a
 concise, human-readable title that explains why the change matters:
